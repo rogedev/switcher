@@ -164,6 +164,9 @@ class WindowManager {
         continue
       }
 
+      // Filters out Chromium popup/bubble sub-windows
+      guard hasCloseButton(axWindow) else { continue }
+
       axWindowIDs.insert(windowID)
 
       var titleRef: CFTypeRef?
@@ -181,6 +184,13 @@ class WindowManager {
         minimized.append((windowID, title, app))
       }
     }
+  }
+
+  private func hasCloseButton(_ axWindow: AXUIElement) -> Bool {
+    var closeButtonRef: CFTypeRef?
+    let result = AXUIElementCopyAttributeValue(
+      axWindow, kAXCloseButtonAttribute as CFString, &closeButtonRef)
+    return result == .success && closeButtonRef != nil
   }
 
   func focus(window: WindowInfo) {

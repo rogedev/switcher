@@ -85,13 +85,16 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     switcherView.selectIndex(0)
 
     if displayMode == .preview, #available(macOS 14.0, *) {
-      for (i, window) in windows.enumerated() where window.thumbnail == nil {
+      for (i, window) in windows.enumerated()
+      where window.thumbnail == nil && ThumbnailCapture.cached(windowID: window.windowID) == nil {
         ThumbnailCapture.captureAsync(windowID: window.windowID) { [weak self] image in
           guard let image else { return }
           self?.switcherView.updateThumbnail(at: i, image: image)
         }
       }
     }
+
+    ThumbnailCapture.evictStale(keeping: Set(windows.map(\.windowID)))
 
     let screen = screenWithMouse()
     let idealSize = switcherView.idealSize(for: screen)

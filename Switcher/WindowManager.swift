@@ -86,12 +86,19 @@ class WindowManager {
       let displayTitle = resolved.isEmpty ? ownerName : resolved
 
       // Previews require Screen Recording; icon mode skips capture entirely so
-      // the tile falls back to the app icon.
-      let thumbnail =
-        displayMode == .preview
-        ? ThumbnailCapture.capture(
-          windowID: windowID, maxSize: CGSize(width: 440, height: 280))
-        : nil
+      // the tile falls back to the app icon. Reuse the last capture for this
+      // window immediately (avoids re-hitting WindowServer on every
+      // activation) and refresh it asynchronously for next time.
+      var thumbnail: NSImage?
+
+      if displayMode == .preview {
+        if let cached = ThumbnailCapture.cached(windowID: windowID) {
+          thumbnail = cached
+        } else {
+          thumbnail = ThumbnailCapture.capture(
+            windowID: windowID, maxSize: CGSize(width: 440, height: 280))
+        }
+      }
 
       windows.append(
         WindowInfo(

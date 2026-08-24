@@ -94,7 +94,11 @@ class WindowManager {
       if displayMode == .preview {
         if let cached = ThumbnailCapture.cached(windowID: windowID) {
           thumbnail = cached
-        } else {
+        } else if #unavailable(macOS 14.0) {
+          // ScreenCaptureKit (captureAsync) isn't available pre-14; CGWindowListCreateImage
+          // is deprecated and leaks WindowServer Mach ports on frequent calls, so it's only
+          // used as a fallback here. On 14+, AppDelegate's async ScreenCaptureKit path fills
+          // the thumbnail in instead.
           thumbnail = ThumbnailCapture.capture(
             windowID: windowID, maxSize: CGSize(width: 440, height: 280))
         }

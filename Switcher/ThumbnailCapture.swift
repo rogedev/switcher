@@ -4,6 +4,7 @@ import ScreenCaptureKit
 enum ThumbnailCapture {
 private static var cache: [CGWindowID: (image: NSImage, capturedAt: Date)] = [:]
   private static let cacheTTL: TimeInterval = 3
+  private static let cacheCap = 40
 
   static func cached(windowID: CGWindowID) -> NSImage? {
     guard let entry = cache[windowID], Date().timeIntervalSince(entry.capturedAt) < cacheTTL
@@ -13,6 +14,18 @@ private static var cache: [CGWindowID: (image: NSImage, capturedAt: Date)] = [:]
 
   static func evictStale(keeping liveIDs: Set<CGWindowID>) {
     cache = cache.filter { liveIDs.contains($0.key) }
+    enforceCacheCap()
+  }
+
+  private static func enforceCacheCap() {
+    guard cache.count > cacheCap else { return }
+    let overflow = cache.count - cacheCap
+    let oldestKeys =
+      cache
+      .sorted { $0.value.capturedAt < $1.value.capturedAt }
+      .prefix(overflow)
+      .map(\.key)
+    for key in oldestKeys { cache.removeValue(forKey: key) }
   }
 
   static func capture(windowID: CGWindowID, maxSize: CGSize) -> NSImage? {
@@ -34,6 +47,7 @@ private static var cache: [CGWindowID: (image: NSImage, capturedAt: Date)] = [:]
 
     let image = downsample(cgImage, to: targetSize)
     cache[windowID] = (image, Date())
+    enforceCacheCap()
     return image
   }
 
@@ -60,37 +74,54 @@ private static var cache: [CGWindowID: (image: NSImage, capturedAt: Date)] = [:]
     return NSImage(cgImage: scaledImage, size: size)
   }
 
+  /// Fetches shareable content once and captures thumbnails for all of `windowIDs`,
+  /// reusing the single enumeration instead of one `SCShareableContent` round-trip per window.
   @available(macOS 14.0, *)
-  static func captureAsync(windowID: CGWindowID, completion: @escaping (NSImage?) -> Void) {
+  static func captureAsync(
+    windowIDs: [CGWindowID], perWindow: @escaping (CGWindowID, NSImage?) -> Void
+  ) {
+    guard !windowIDs.isEmpty else { return }
+
     SCShareableContent.getExcludingDesktopWindows(false, onScreenWindowsOnly: true) {
       content, error in
       guard let content else {
-        DispatchQueue.main.async { completion(nil) }
-        return
-      }
-
-      guard let scWindow = content.windows.first(where: { $0.windowID == windowID }) else {
-        DispatchQueue.main.async { completion(nil) }
-        return
-      }
-
-      let filter = SCContentFilter(desktopIndependentWindow: scWindow)
-      let config = SCStreamConfiguration()
-      config.width = min(Int(scWindow.frame.width), 440)
-      config.height = min(Int(scWindow.frame.height), 280)
-      config.showsCursor = false
-      config.captureResolution = .nominal
-
-      SCScreenshotManager.captureImage(contentFilter: filter, configuration: config) { image, _ in
-        var result: NSImage?
-        if let image {
-          let nsImage = NSImage(
-            cgImage: image, size: NSSize(width: image.width, height: image.height))
-          cache[windowID] = (nsImage, Date())
-          result = nsImage
+        DispatchQueue.main.async {
+          for windowID in windowIDs { perWindow(windowID, nil) }
         }
-        DispatchQueue.main.async { completion(result) }
+        return
       }
+
+      for windowID in windowIDs {
+        guard let scWindow = content.windows.first(where: { $0.windowID == windowID }) else {
+          DispatchQueue.main.async { perWindow(windowID, nil) }
+          continue
+        }
+        captureImage(windowID: windowID, scWindow: scWindow, completion: perWindow)
+      }
+    }
+  }
+
+  @available(macOS 14.0, *)
+  private static func captureImage(
+    windowID: CGWindowID, scWindow: SCWindow, completion: @escaping (CGWindowID, NSImage?) -> Void
+  ) {
+    let maxSize = NSSize(width: 440, height: 280)
+    let filter = SCContentFilter(desktopIndependentWindow: scWindow)
+    let config = SCStreamConfiguration()
+    config.width = min(Int(scWindow.frame.width), Int(maxSize.width))
+    config.height = min(Int(scWindow.frame.height), Int(maxSize.height))
+    config.showsCursor = false
+    config.captureResolution = .nominal
+
+    SCScreenshotManager.captureImage(contentFilter: filter, configuration: config) { image, _ in
+      var result: NSImage?
+      if let image {
+        let nsImage = downsample(image, to: maxSize)
+        cache[windowID] = (nsImage, Date())
+        enforceCacheCap()
+        result = nsImage
+      }
+      DispatchQueue.main.async { completion(windowID, result) }
     }
   }
 }

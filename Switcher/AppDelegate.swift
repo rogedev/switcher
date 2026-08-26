@@ -85,12 +85,17 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     switcherView.selectIndex(0)
 
     if displayMode == .preview, #available(macOS 14.0, *) {
+      var indexByWindowID: [CGWindowID: Int] = [:]
+      var uncachedWindowIDs: [CGWindowID] = []
       for (i, window) in windows.enumerated()
       where window.thumbnail == nil && ThumbnailCapture.cached(windowID: window.windowID) == nil {
-        ThumbnailCapture.captureAsync(windowID: window.windowID) { [weak self] image in
-          guard let image else { return }
-          self?.switcherView.updateThumbnail(at: i, image: image)
-        }
+        indexByWindowID[window.windowID] = i
+        uncachedWindowIDs.append(window.windowID)
+      }
+
+      ThumbnailCapture.captureAsync(windowIDs: uncachedWindowIDs) { [weak self] windowID, image in
+        guard let self, let image, let index = indexByWindowID[windowID] else { return }
+        self.switcherView.updateThumbnail(at: index, image: image)
       }
     }
 

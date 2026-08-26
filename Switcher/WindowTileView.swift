@@ -110,6 +110,7 @@ class WindowTileView: NSView {
 
   func setThumbnail(_ image: NSImage) {
     thumbnailView.image = image
+    thumbnailView.layer?.backgroundColor = NSColor.clear.cgColor
     largeIconView.isHidden = true
   }
 

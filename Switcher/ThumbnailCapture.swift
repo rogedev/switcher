@@ -74,6 +74,23 @@ private static var cache: [CGWindowID: (image: NSImage, capturedAt: Date)] = [:]
     return NSImage(cgImage: scaledImage, size: size)
   }
 
+  /// Computes an SCStreamConfiguration width/height that preserves `frame`'s aspect ratio
+  /// while fitting within `maxSize`. Clamping width and height independently (without this)
+  /// distorts the captured image's aspect ratio away from the window's real shape, which then
+  /// shows up as gaps around the thumbnail when displayed in a tile sized to the real aspect ratio.
+  static func aspectPreservingCaptureSize(forWindowFrame frame: CGRect, maxSize: CGSize) -> (
+    width: Int, height: Int
+  ) {
+    let aspect = frame.width / max(frame.height, 1)
+    var width = min(frame.width, maxSize.width)
+    var height = width / aspect
+    if height > maxSize.height {
+      height = maxSize.height
+      width = height * aspect
+    }
+    return (max(1, Int(width)), max(1, Int(height)))
+  }
+
   /// Fetches shareable content once and captures thumbnails for all of `windowIDs`,
   /// reusing the single enumeration instead of one `SCShareableContent` round-trip per window.
   @available(macOS 14.0, *)
@@ -108,8 +125,10 @@ private static var cache: [CGWindowID: (image: NSImage, capturedAt: Date)] = [:]
     let maxSize = NSSize(width: 440, height: 280)
     let filter = SCContentFilter(desktopIndependentWindow: scWindow)
     let config = SCStreamConfiguration()
-    config.width = min(Int(scWindow.frame.width), Int(maxSize.width))
-    config.height = min(Int(scWindow.frame.height), Int(maxSize.height))
+
+    let captureSize = aspectPreservingCaptureSize(forWindowFrame: scWindow.frame, maxSize: maxSize)
+    config.width = captureSize.width
+    config.height = captureSize.height
     config.showsCursor = false
     config.captureResolution = .nominal
 

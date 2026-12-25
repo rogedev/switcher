@@ -2,82 +2,76 @@
 
 A free, open-source window switcher for macOS.
 
-![Switcher in action — Window Previews mode showing live thumbnails of open windows](docs/screenshot.png)
+![Switcher in Window Previews mode, showing thumbnails of open windows](docs/screenshot.png)
 
-Hold **⌥ Tab** to bring up a grid of your open windows with live previews, tap Tab to cycle,
-and release to switch.
+Hold **⌥ Option** and tap **Tab** to see your open windows, keep tapping to cycle, and release
+**⌥** to switch. Requires macOS 13 or later; runs on Apple Silicon and Intel.
 
-## Installation
+## Install
 
-1. Download the latest release from [Releases](https://github.com/rogedev/switcher/releases)
-2. Unzip it and drag **Switcher.app** to your **Applications** folder
-3. **First launch — clear the macOS security warning.** Switcher is open-source and isn't
-   signed with a paid Apple Developer certificate, so on first open macOS Gatekeeper shows
-   *"Apple could not verify Switcher is free of malware…"*. Remove the download quarantine
-   flag once and it opens normally from then on:
+1. Download the latest `Switcher.zip` from
+   [Releases](https://github.com/rogedev/switcher/releases) and unzip it.
+2. Drag **Switcher.app** to your **Applications** folder.
+3. Clear the macOS security warning. Switcher isn't signed with a paid Apple Developer
+   certificate, so macOS blocks the first launch. Either run:
 
    ```bash
    xattr -dr com.apple.quarantine /Applications/Switcher.app
    ```
 
-   Then open Switcher from Applications. _Alternatively:_ try to open it, then go to
-   **System Settings → Privacy & Security**, scroll to the *Security* section, and click
-   **"Open Anyway"**.
-4. Switcher appears as an icon in your menu bar
-5. Grant the permissions it asks for (see below)
+   or try to open the app, then go to **System Settings → Privacy & Security** and click
+   **Open Anyway**.
+4. Open Switcher. Its icon appears in the menu bar.
+5. Grant **Accessibility** when asked. The shortcut starts working within a second or so.
+
+## Use
+
+| Input | Action |
+|---|---|
+| **⌥ Tab** | Open the switcher, then cycle forward |
+| **⌥ ⇧ Tab** | Cycle backward while the switcher is open |
+| **→ ↓** / **← ↑** | Next / previous window |
+| **Release ⌥** or **Return** | Switch to the selected window |
+| **Click** a window | Switch to that window |
+| **Escape** | Cancel |
+
+If you change the shortcut to **⌘ Tab**, use Command instead of Option throughout.
+
+The switcher lists windows on the current Space, plus minimized windows, which are restored
+when you select them.
+
+## Settings
+
+Click the menu bar icon to change these. Your choices are remembered between launches.
+
+| Setting | Options | Notes |
+|---|---|---|
+| **Shortcut** | `⌥ Tab` (default), `⌘ Tab` | `⌘ Tab` replaces the macOS app switcher while Switcher is running |
+| **Display** | `App Icons` (default), `Window Previews` | Previews need Screen Recording |
 
 ## Permissions
 
 | Permission | Why | When it's asked |
 |---|---|---|
-| **Accessibility** | To open the switcher and to focus/raise windows when you select them | On first launch (required) |
-| **Screen Recording** | To show live window thumbnails and per-window titles | Only when you turn on **Window Previews** |
+| **Accessibility** | Detect the shortcut, list windows and focus the one you pick | First launch (required) |
+| **Screen Recording** | Show window thumbnails | First time you choose **Window Previews** (optional) |
 
-By default Switcher runs in **App Icons** mode, which needs no Screen Recording — so on
-first launch you'll only be asked for **Accessibility**. Screen Recording is requested the
-first time you switch to **Window Previews**. After you've granted it, you can flip between
-icons and previews freely with no further prompts.
+Both are under **System Settings → Privacy & Security**; Screen Recording is listed there as
+**Screen & System Audio Recording** on recent macOS versions.
 
-Enable permissions under **System Settings → Privacy & Security**, in the **Accessibility**
-and **Screen & System Audio Recording** sections.
+## Troubleshooting
 
-> **Note:** the very first time you grant Screen Recording, macOS may require you to quit and
-> reopen Switcher before previews start rendering. This is a one-time macOS limitation.
+- **The shortcut does nothing.** Open the menu bar icon and check that it says
+  *Accessibility: Enabled*. If not, click **Grant Accessibility…**.
+- **Previews show icons instead of thumbnails.** Check that the menu says *Screen Recording:
+  Enabled*. macOS may need you to quit and reopen Switcher once after granting it. Minimized
+  windows always show an icon.
 
-## Settings
+## Contributing
 
-Open the menu bar icon to configure:
-
-| Setting | Options | Notes |
-|---|---|---|
-| **Shortcut** | `⌥ Tab` (default) · `⌘ Tab` | `⌘ Tab` replaces the built-in macOS app switcher while Switcher is running |
-| **Display** | `App Icons` (default) · `Window Previews` | Previews show live thumbnails and need Screen Recording |
-
-Your choices are remembered between launches.
-
-## How to Use
-
-| Shortcut | Action |
-|---|---|
-| **⌥ Tab** | Open switcher / cycle forward |
-| **⌥ ⇧ Tab** | Cycle backward |
-| **Arrow keys** | Navigate the grid |
-| **Release ⌥** | Switch to the selected window |
-| **Escape** | Cancel |
-
-Hold the modifier, tap Tab to cycle through windows, release the modifier to switch.
-That's it. (If you set the shortcut to **⌘ Tab** in the menu, use Command instead of Option
-throughout.)
-
-## Building from Source
-
-Requires macOS 13+, Xcode 16+, and [XcodeGen](https://github.com/yonaskolb/XcodeGen).
-
-```bash
-brew install xcodegen
-xcodegen generate
-xcodebuild -project Switcher.xcodeproj -scheme Switcher build
-```
+- [CONTRIBUTING.md](CONTRIBUTING.md): build, test and release
+- [docs/architecture.md](docs/architecture.md): how the app works
+- [AGENTS.md](AGENTS.md): rules for AI coding agents
 
 ## License
 

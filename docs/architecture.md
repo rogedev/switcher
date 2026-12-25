@@ -23,8 +23,9 @@ and connects them with closures. Components don't reference each other's instanc
 
 1. `GlobalHotkey` sees Tab with the modifier held, consumes the event and calls `onActivate`.
 2. `AppDelegate.showSwitcher` remembers the frontmost app and asks `WindowManager` for windows.
-3. `SwitcherView` builds the tiles and selects the first one. The panel is sized and centred on
-   the screen containing the mouse.
+3. `SwitcherView` builds the tiles. The second window is selected if the first is the one in use,
+   so a quick tap switches to the previous window; otherwise the first is selected. The panel is
+   sized and centred on the screen containing the mouse.
 4. In preview mode on macOS 14+, missing thumbnails are captured asynchronously and filled in as
    they arrive.
 5. Further Tab or arrow presses cycle the selection.

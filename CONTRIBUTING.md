@@ -59,6 +59,7 @@ queries, screen capture and focusing have no automated tests, so check these by 
 touch them:
 
 - [ ] Open, cycle both ways, commit by releasing the modifier, cancel with Escape
+- [ ] A quick tap switches to the previous window, and a second one switches back
 - [ ] Both shortcuts (⌥ Tab and ⌘ Tab) and both display modes
 - [ ] Several windows of one app, and a minimized window
 - [ ] A Chromium browser with a tooltip or popup showing: it must not appear as a window

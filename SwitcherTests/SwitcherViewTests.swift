@@ -29,6 +29,15 @@ final class SwitcherViewTests: XCTestCase {
     XCTAssertNil(view.selectedWindow)
   }
 
+  func testUpdatingToEmptyListClearsPreviousSelection() {
+    let view = makeView(windowCount: 3)
+    view.selectIndex(0)
+    XCTAssertNotNil(view.selectedWindow)
+
+    view.update(windows: [], displayMode: .icon)
+    XCTAssertNil(view.selectedWindow)
+  }
+
   func testCycleForwardWrapsAround() {
     let view = makeView(windowCount: 3)
     view.selectIndex(0)

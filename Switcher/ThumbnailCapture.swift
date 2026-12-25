@@ -2,7 +2,8 @@ import Cocoa
 import ScreenCaptureKit
 
 enum ThumbnailCapture {
-private static var cache: [CGWindowID: (image: NSImage, capturedAt: Date)] = [:]
+  /// Main-thread only.
+  private static var cache: [CGWindowID: (image: NSImage, capturedAt: Date)] = [:]
   private static let cacheTTL: TimeInterval = 3
   private static let cacheCap = 40
 
@@ -133,14 +134,15 @@ private static var cache: [CGWindowID: (image: NSImage, capturedAt: Date)] = [:]
     config.captureResolution = .nominal
 
     SCScreenshotManager.captureImage(contentFilter: filter, configuration: config) { image, _ in
-      var result: NSImage?
-      if let image {
-        let nsImage = downsample(image, to: maxSize)
-        cache[windowID] = (nsImage, Date())
-        enforceCacheCap()
-        result = nsImage
+      let result = image.map { downsample($0, to: maxSize) }
+      // This handler can run on a background queue, but the cache is main-thread only.
+      DispatchQueue.main.async {
+        if let result {
+          cache[windowID] = (result, Date())
+          enforceCacheCap()
+        }
+        completion(windowID, result)
       }
-      DispatchQueue.main.async { completion(windowID, result) }
     }
   }
 }

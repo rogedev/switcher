@@ -79,9 +79,12 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     let displayMode = Settings.displayMode
     let windows = windowManager.getWindows(displayMode: displayMode)
+
+    // Update even when empty: releasing the modifier focuses the view's selected window, which
+    // would otherwise be left over from the last time the switcher was open.
+    switcherView.update(windows: windows, displayMode: displayMode)
     guard !windows.isEmpty else { return }
 
-    switcherView.update(windows: windows, displayMode: displayMode)
     switcherView.selectIndex(0)
 
     if displayMode == .preview, #available(macOS 14.0, *) {

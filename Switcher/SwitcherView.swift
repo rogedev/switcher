@@ -205,6 +205,14 @@ class SwitcherView: NSView {
     tileViews[index].setThumbnail(image)
   }
 
+  /// Windows are listed front to back, so the first is normally the one in use. Starting on the
+  /// second lets a quick tap switch to the previous window, like the native ⌘Tab. If the first
+  /// isn't in use (the frontmost app has no windows, or it's minimized), start on it instead.
+  static func initialSelectionIndex(windows: [WindowInfo], frontmostPID: pid_t?) -> Int {
+    guard windows.count > 1, let first = windows.first else { return 0 }
+    return first.pid == frontmostPID && !first.isMinimized ? 1 : 0
+  }
+
   func selectIndex(_ index: Int) {
     guard !windows.isEmpty else { return }
     let clamped = max(0, min(index, windows.count - 1))

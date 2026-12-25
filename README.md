@@ -5,7 +5,7 @@ A free, open-source window switcher for macOS.
 ![Switcher in Window Previews mode, showing thumbnails of open windows](docs/screenshot.png)
 
 Hold **⌥ Option** and tap **Tab** to see your open windows, keep tapping to cycle, and release
-**⌥** to switch. Requires macOS 13 or later; runs on Apple Silicon and Intel.
+**⌥** to switch. A quick **⌥ Tab** takes you to the previous window. Requires macOS 13 or later; runs on Apple Silicon and Intel.
 
 ## Install
 

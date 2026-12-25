@@ -85,7 +85,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     switcherView.update(windows: windows, displayMode: displayMode)
     guard !windows.isEmpty else { return }
 
-    switcherView.selectIndex(0)
+    switcherView.selectIndex(
+      SwitcherView.initialSelectionIndex(
+        windows: windows, frontmostPID: previousApp?.processIdentifier))
 
     if displayMode == .preview, #available(macOS 14.0, *) {
       var indexByWindowID: [CGWindowID: Int] = [:]

@@ -4,7 +4,7 @@ import XCTest
 
 @MainActor
 final class SwitcherViewTests: XCTestCase {
-  private func makeWindow(id: CGWindowID, title: String) -> WindowInfo {
+  private func makeWindow(id: CGWindowID, title: String, isMinimized: Bool = false) -> WindowInfo {
     WindowInfo(
       windowID: id,
       title: title,
@@ -12,7 +12,7 @@ final class SwitcherViewTests: XCTestCase {
       appIcon: nil,
       pid: pid_t(id),
       bounds: .zero,
-      isMinimized: false,
+      isMinimized: isMinimized,
       thumbnail: nil
     )
   }
@@ -36,6 +36,31 @@ final class SwitcherViewTests: XCTestCase {
 
     view.update(windows: [], displayMode: .icon)
     XCTAssertNil(view.selectedWindow)
+  }
+
+  func testInitialSelectionIsPreviousWindowWhenFirstIsInUse() {
+    let windows = [makeWindow(id: 1, title: "Current"), makeWindow(id: 2, title: "Previous")]
+    XCTAssertEqual(SwitcherView.initialSelectionIndex(windows: windows, frontmostPID: 1), 1)
+  }
+
+  func testInitialSelectionIsFirstWhenFrontmostAppHasNoWindows() {
+    let windows = [makeWindow(id: 1, title: "A"), makeWindow(id: 2, title: "B")]
+    XCTAssertEqual(SwitcherView.initialSelectionIndex(windows: windows, frontmostPID: 99), 0)
+    XCTAssertEqual(SwitcherView.initialSelectionIndex(windows: windows, frontmostPID: nil), 0)
+  }
+
+  func testInitialSelectionIsFirstWhenItIsMinimized() {
+    let windows = [
+      makeWindow(id: 1, title: "A", isMinimized: true),
+      makeWindow(id: 2, title: "B", isMinimized: true),
+    ]
+    XCTAssertEqual(SwitcherView.initialSelectionIndex(windows: windows, frontmostPID: 1), 0)
+  }
+
+  func testInitialSelectionIsFirstWithOneOrNoWindows() {
+    let windows = [makeWindow(id: 1, title: "Only")]
+    XCTAssertEqual(SwitcherView.initialSelectionIndex(windows: windows, frontmostPID: 1), 0)
+    XCTAssertEqual(SwitcherView.initialSelectionIndex(windows: [], frontmostPID: 1), 0)
   }
 
   func testCycleForwardWrapsAround() {
